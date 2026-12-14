@@ -7,7 +7,7 @@
 
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
-    origins "http://localhost:5173", "https://your-store.com"
+    origins "http://localhost:5173", "https://t-shirtstore-api.onrender.com"
 
     resource "*",
       headers: :any,
