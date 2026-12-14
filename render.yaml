@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: t-shirtstore-api
+    runtime: ruby
+    buildCommand: bundle install && bundle exec rails db:prepare
+    startCommand: bundle exec rails server -b 0.0.0.0
+    disk:
+      name: storage
+      mountPath: /rails/storage
+      sizeGB: 1
+    envVars:
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_SERVE_STATIC_FILES
+        value: true
+      - key: RAILS_MASTER_KEY
+        sync: false
+      - key: RAILS_SECRET_KEY
+        sync: false
+      - key: AUTH0_DOMAIN
+        sync: false
+      - key: AUTH0_CLIENT_ID
+        sync: false
+      - key: AUTH0_AUDIENCE
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: APP_HOST
+        sync: false
+
+  - type: web
+    name: t-shirtstore-frontend
+    runtime: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_NODE_API_URL
+        sync: false
+      - key: VITE_APP_AUTH0_CLIENT_ID
+        sync: false
+      - key: VITE_APP_AUTH0_DOMAIN
+        sync: false
+      - key: VITE_APP_AUTH0_AUDIENCE
+        sync: false
