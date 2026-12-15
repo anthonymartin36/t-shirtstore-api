@@ -11,7 +11,7 @@
 
 ## Frontend
 
-see - https://github.com/anthonymartin36/t-shirtstore/frontend/
+see - https://github.com/anthonymartin36/t-shirtstore/
 
 The frontend is a single-page application built with **React**, **TypeScript**, and **Tailwind CSS**, bundled with Vite. It communicates exclusively with the Rails API over JSON.
 
@@ -76,6 +76,8 @@ The `src` directory is split into three layers to keep concerns separate as the 
 | `Cart` / `Wishlist` | Icon badges shown in the header with live item counts |
 
 ## Backend
+
+see - https://github.com/anthonymartin36/t-shirtstore-api/ (for hosting)
 
 The backend is a **Rails 8.0.2** API application using **SQLite3** as the database, served by **Puma** and deployed via **Kamal**.
 
