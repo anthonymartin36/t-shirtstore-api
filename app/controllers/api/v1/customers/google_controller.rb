@@ -18,7 +18,8 @@ class Api::V1::Customers::GoogleController < ApplicationController
           email:    @google["email"],
           password: Devise.friendly_token[0, 20],
           provider: "google",
-          uid:      @google["sub"]
+          uid:      @google["sub"],
+          user:     current_user
         )
       end
       complete_sign_in(customer, :created)
