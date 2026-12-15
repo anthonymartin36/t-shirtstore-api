@@ -26,10 +26,11 @@ class Api::V1::Customers::SessionsController < Devise::SessionsController
   def complete_sign_in(customer, status)
     GuestMerger.call(guest_token: cookies[:guest_token], customer: customer)
     cookies[:guest_token] = {
-      value:   customer.user.guest_token,
-      expires: 1.year.from_now,
-      httponly: true,
-      secure:  Rails.env.production?
+      value:     customer.user.guest_token,
+      expires:   1.year.from_now,
+      httponly:  true,
+      secure:    Rails.env.production?,
+      same_site: Rails.env.production? ? :none : :lax
     }
 
     token, payload = Warden::JWTAuth::UserEncoder.new.call(customer, :customer, nil)

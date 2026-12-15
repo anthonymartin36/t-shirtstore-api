@@ -28,11 +28,13 @@ module TShirtstore
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
 
-    config.session_store :cookie_store, key: 't-shirtstore_session', expire_after: 14.days
-    
+    config.session_store :cookie_store, key: 't-shirtstore_session', expire_after: 14.days,
+      secure: Rails.env.production?, same_site: (Rails.env.production? ? :none : :lax)
+
     config.middleware.use ActionDispatch::Cookies
-    
-    config.middleware.use ActionDispatch::Session::CookieStore, key: 't-shirtstore_session', expire_after: 14.days
+
+    config.middleware.use ActionDispatch::Session::CookieStore, key: 't-shirtstore_session', expire_after: 14.days,
+      secure: Rails.env.production?, same_site: (Rails.env.production? ? :none : :lax)
 
     config.api_only = false
   end

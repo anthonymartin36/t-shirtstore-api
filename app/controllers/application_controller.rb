@@ -16,10 +16,11 @@ class ApplicationController < ActionController::Base
   def set_guest_token
     unless cookies[:guest_token]
       cookies[:guest_token] = {
-        value:    SecureRandom.uuid,
-        expires:  1.year.from_now,
-        httponly: true,
-        secure:   Rails.env.production?
+        value:     SecureRandom.uuid,
+        expires:   1.year.from_now,
+        httponly:  true,
+        secure:    Rails.env.production?,
+        same_site: Rails.env.production? ? :none : :lax
       }
     end
   end
