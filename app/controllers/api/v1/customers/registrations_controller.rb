@@ -6,10 +6,11 @@ class Api::V1::Customers::RegistrationsController < Devise::RegistrationsControl
       if customer.persisted?
         GuestMerger.call(guest_token: cookies[:guest_token], customer: customer)
         cookies[:guest_token] = {
-          value:   customer.user.guest_token,
-          expires: 1.year.from_now,
-          httponly: true,
-          secure:  Rails.env.production?
+          value:     customer.user.guest_token,
+          expires:   1.year.from_now,
+          httponly:  true,
+          secure:    Rails.env.production?,
+          same_site: Rails.env.production? ? :none : :lax
         }
       end
     end
