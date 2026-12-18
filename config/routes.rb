@@ -2,8 +2,9 @@ Rails.application.routes.draw do
   mount LetterOpenerWeb::Engine, at: '/letter_opener' if Rails.env.development?
 
   devise_scope :customer do
-    post   '/api/v1/glogin',  to: 'api/v1/customers/google#login'
-    delete '/api/v1/glogout', to: 'api/v1/customers/google#logout'
+    post   '/api/v1/glogin',    to: 'api/v1/customers/google#login'
+    post   '/api/v1/gregister', to: 'api/v1/customers/google#register'
+    delete '/api/v1/glogout',   to: 'api/v1/customers/google#logout'
   end
 
   namespace :api do

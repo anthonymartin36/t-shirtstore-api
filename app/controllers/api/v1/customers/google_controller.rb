@@ -1,29 +1,45 @@
 class Api::V1::Customers::GoogleController < ApplicationController
-  before_action :verify_google_token, only: [:login]
+  before_action :verify_google_token, only: [:login, :register]
 
   # POST /api/v1/glogin  { "id_token": "..." }
-  # find or create — the frontend never needs to distinguish login from register
   def login
-    customer = Customer.find_by(provider: "google", uid: @google["sub"])
+    customer = Customer.find_by(provider: "google", uid: @google["sub"]) ||
+               Customer.find_by(email: @google["email"])
 
     if customer
+      customer.update!(provider: "google", uid: @google["sub"])
       complete_sign_in(customer, :ok)
     else
-      # first time: link to an existing email/password account, or create fresh
-      customer = Customer.find_by(email: @google["email"])
-      if customer
-        customer.update!(provider: "google", uid: @google["sub"])
-      else
-        customer = Customer.create!(
-          email:    @google["email"],
-          password: Devise.friendly_token[0, 20],
-          provider: "google",
-          uid:      @google["sub"],
-          user:     current_user
-        )
-      end
-      complete_sign_in(customer, :created)
+      render json: { error: "No account found. Please register first." }, status: :not_found
     end
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
+  end
+
+  # POST /api/v1/gregister  { "id_token": "..." }
+  def register
+    if Customer.exists?(email: @google["email"])
+      render json: { error: "An account already exists. Please log in." }, status: :conflict
+      return
+    end
+
+    # Clear any stale UID association left by a previous session bug
+    stale = Customer.find_by(provider: "google", uid: @google["sub"])
+    stale&.update_columns(provider: nil, uid: nil)
+
+    # If the current session's User already belongs to another customer (e.g. a
+    # previous login's cookie is still set), allocate a fresh User so we don't
+    # violate the unique constraint on customers.user_id.
+    user = current_user.customer.nil? ? current_user : User.create!(guest_token: SecureRandom.uuid)
+
+    customer = Customer.create!(
+      email:    @google["email"],
+      password: Devise.friendly_token[0, 20],
+      provider: "google",
+      uid:      @google["sub"],
+      user:     user
+    )
+    complete_sign_in(customer, :created)
   rescue ActiveRecord::RecordInvalid => e
     render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
   end
@@ -31,6 +47,9 @@ class Api::V1::Customers::GoogleController < ApplicationController
   # DELETE /api/v1/glogout  (with Authorization: Bearer ...)
   # devise-jwt revokes the token on this path before the action runs
   def logout
+    head :no_content
+  rescue NoMethodError, JWT::DecodeError => e
+    Rails.logger.warn "JWT revocation skipped: #{e.message}"
     head :no_content
   end
 
